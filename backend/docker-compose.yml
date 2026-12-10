@@ -1,0 +1,19 @@
+# MySQL para desarrollo, para quien tenga Docker instalado.
+# Arrancar:  docker compose up -d      Parar:  docker compose down
+# Los datos se guardan en el volumen "datos-mysql" y sobreviven a los reinicios.
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: jerseys-mysql
+    environment:
+      MYSQL_DATABASE: jerseys
+      MYSQL_USER: jerseys
+      MYSQL_PASSWORD: jerseys
+      MYSQL_ROOT_PASSWORD: jerseys
+    ports:
+      - "3306:3306"
+    volumes:
+      - datos-mysql:/var/lib/mysql
+
+volumes:
+  datos-mysql:
