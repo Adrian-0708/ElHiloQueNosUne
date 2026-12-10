@@ -1,0 +1,135 @@
+# Blueprint de Render: crea la base de datos, el backend y el front. Pasos y costes en backend/GUIA.md, sección 12.
+#
+# "sync: false" = Render pide el valor al crear el servicio y no se guarda en Git. Después se
+# cambia en el panel (Environment). Los ${...} NO los sustituye Render: los resuelve Spring al arrancar.
+services:
+  # ----- MySQL: servicio privado (sin dirección en Internet) con disco -----
+  - type: pserv
+    name: jerseys-mysql
+    runtime: docker
+    region: frankfurt
+    plan: 0.5c-512mb
+    dockerfilePath: ./backend/render/mysql/Dockerfile
+    dockerContext: ./backend/render/mysql
+    # Solo se vuelve a desplegar si cambia su carpeta (cada despliegue corta la base de datos un momento)
+    buildFilter:
+      paths:
+        - backend/render/mysql/**
+    envVars:
+      - key: MYSQL_DATABASE
+        value: jerseys
+      - key: MYSQL_USER
+        value: jerseys
+      - key: MYSQL_PASSWORD
+        generateValue: true
+      - key: MYSQL_ROOT_PASSWORD
+        generateValue: true
+    disk:
+      name: datos-mysql
+      mountPath: /var/lib/mysql
+      sizeGB: 1
+
+  # ----- Backend -----
+  - type: web
+    name: jerseys-backend
+    runtime: docker
+    region: frankfurt
+    plan: 1c-2g
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/fase
+    buildFilter:
+      paths:
+        - backend/**
+      ignoredPaths:
+        - backend/render/**
+        - backend/*.md
+    envVars:
+      - key: PORT
+        value: 8080
+      # Render va detrás de Cloudflare. X-Forwarded-For acaba en la IP de Cloudflare, no en la del
+      # visitante: sin esto, el límite de peticiones y el panel de sospechosos mezclarían a la gente.
+      - key: SERVER_TOMCAT_REMOTEIP_REMOTEIPHEADER
+        value: CF-Connecting-IP
+
+      # Base de datos
+      - key: DB_HOST
+        fromService:
+          type: pserv
+          name: jerseys-mysql
+          property: host
+      - key: DB_URL
+        value: jdbc:mysql://${DB_HOST}:3306/jerseys?connectionTimeZone=UTC
+      - key: DB_USUARIO
+        value: jerseys
+      - key: DB_PASSWORD
+        fromService:
+          type: pserv
+          name: jerseys-mysql
+          envVarKey: MYSQL_PASSWORD
+
+      # Claves de los JWT y de los hash de IP. No las cambiéis con el concurso en marcha.
+      - key: JWT_SECRETO
+        generateValue: true
+      - key: HASH_SECRETO
+        generateValue: true
+
+      # Direcciones: la de la API la pone Render; la del front, con https y sin "/" al final
+      - key: URL_PUBLICA
+        value: ${RENDER_EXTERNAL_URL}
+      - key: URL_FRONT
+        sync: false
+      - key: CORS_ORIGENES
+        value: ${URL_FRONT}
+
+      # Fotos: en el disco de este servicio, y las enseña el propio backend
+      - key: IMAGENES_ALMACEN
+        value: local
+      - key: IMAGENES_DIRECTORIO
+        value: /datos/imagenes
+
+      # Primer administrador (solo se usa si todavía no hay ninguno)
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+
+      # Correo: sin él, el backend no arranca
+      - key: MAIL_HOST
+        sync: false
+      - key: MAIL_PORT
+        value: 587
+      - key: MAIL_USUARIO
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_REMITENTE
+        sync: false
+
+      # Clave SECRETA del CAPTCHA (Cloudflare Turnstile)
+      - key: TURNSTILE_SECRETO
+        sync: false
+    disk:
+      name: fotos
+      mountPath: /datos
+      sizeGB: 5
+
+  # ----- Front: sitio estático (gratis) -----
+  - type: web
+    name: el-hilo-que-nos-une
+    runtime: static
+    rootDir: frontend
+    buildCommand: sh render-build.sh
+    staticPublishPath: ./publico
+    buildFilter:
+      paths:
+        - frontend/**
+    envVars:
+      # Dirección del backend, con https y sin "/" al final. Render la pide al crear el sitio.
+      - key: API_URL
+        sync: false
+    headers:
+      # Que el navegador pregunte siempre si hay una versión nueva
+      - path: /*
+        name: Cache-Control
+        value: no-cache

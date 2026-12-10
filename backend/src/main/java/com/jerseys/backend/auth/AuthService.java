@@ -139,7 +139,7 @@ public class AuthService {
                             reloj.instant().plus(VALIDEZ_TOKEN_PASSWORD)));
                     // Una página del FRONT con el formulario de la nueva contraseña (no una ruta de la API):
                     // si un antivirus del correo "abre" el enlace para revisarlo, no gasta el token.
-                    String enlace = props.urlPublica() + "/restablecer-password.html?token=" + token;
+                    String enlace = props.urlFront() + "/restablecer-password.html?token=" + token;
                     correo.enviarRecuperacionPassword(u.getEmail(), u.getNombre(), enlace);
                 });
     }

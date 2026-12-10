@@ -78,7 +78,7 @@ public class AvisosService {
             c.marcarAvisoVotacion(ahora);
             List<Destinatario> todos = participantes();
             log.info("Aviso «empieza la votación» a {} personas", todos.size());
-            correo.enviarVotacionAbierta(todos, c.getFinVotacion(), props.urlPublica());
+            correo.enviarVotacionAbierta(todos, c.getFinVotacion(), props.urlFront());
         }
 
         if ((fase == Fase.DECISION_JURADO || fase == Fase.ESPERA_RESULTADOS)
@@ -86,7 +86,7 @@ public class AvisosService {
             c.marcarAvisoFinVotacion(ahora);
             List<Destinatario> todos = participantes();
             log.info("Aviso «se cierra la votación» a {} personas", todos.size());
-            correo.enviarVotacionCerrada(todos, c.getPublicacionResultados(), props.urlPublica());
+            correo.enviarVotacionCerrada(todos, c.getPublicacionResultados(), props.urlFront());
         }
 
         if (fase == Fase.RESULTADOS && c.getAvisoResultadosEnviadoEn() == null) {
@@ -113,7 +113,7 @@ public class AvisosService {
 
         List<Destinatario> todos = participantes();
         log.info("Aviso «ya hay ganadores» a {} personas ({} ganadores)", todos.size(), premioPorEmail.size());
-        correo.enviarResultados(todos, lista, premioPorEmail, props.urlPublica());
+        correo.enviarResultados(todos, lista, premioPorEmail, props.urlFront());
     }
 
     /**

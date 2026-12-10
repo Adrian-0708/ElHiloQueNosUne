@@ -2,9 +2,9 @@
 
 Web del concurso de fotografía de jerséis navideños organizado por **Victoria FP** (Victoria Institute of Technology), con el dulce apoyo de **La Rondeña**.
 
-Cada participante sube una foto de su jersey por delante y otra por detrás. Después vota el público y un jurado elige al resto de ganadores. Hay cuatro categorías y cada ganador se lleva un lote de polvorones de La Rondeña. El día de la entrega, además, se sortea un quinto lote entre los asistentes que lleven jersey navideño.
+Cada participante sube una foto de su jersey por delante y, si quiere, otra por detrás. Después vota el público y un jurado elige al resto de ganadores. Hay cuatro categorías y cada ganador se lleva un lote de polvorones de La Rondeña. El día de la entrega, además, se sortea un quinto lote entre los asistentes que lleven jersey navideño.
 
-> **Estado:** el **frontend** está terminado y adaptado a móvil (plantillas Thymeleaf, estilos y JavaScript de interfaz). El **backend en Spring Boot** está por hacer. Las plantillas ya tienen las rutas y los datos que el backend tendrá que darles (ver [Integración con Spring Boot](#integración-con-spring-boot)).
+> **Estado:** el **frontend** está terminado, adaptado a móvil y conectado con la API del **backend en Spring Boot**, que está en la carpeta [`backend/`](../backend) (ver [Integración con Spring Boot](#integración-con-spring-boot)).
 
 ---
 
@@ -27,10 +27,10 @@ Todas las fechas son de diciembre de 2026, en horario peninsular español.
 
 | Fase | Fecha | Qué pasa |
 |------|-------|----------|
-| **Inscripción** | Del 6 al 10 de diciembre (10:00 h) | Se suben las fotos del jersey. |
-| **Votación popular** | Del 10 (10:00 h) al 13 de diciembre (10:00 h) | El público vota: un voto por persona. |
-| **Jurado** | Del 13 al 14 de diciembre (10:00 h) | El jurado elige a los otros tres ganadores. |
-| **Aviso** | 14 de diciembre, desde las 10:00 h | Se avisa en privado a las cuatro personas seleccionadas. |
+| **Inscripción** | Del 6 al 10 de diciembre (12:00 h) | Se suben las fotos del jersey. |
+| **Votación popular** | Del 10 (12:00 h) al 13 de diciembre (12:00 h) | El público vota: un voto por persona. |
+| **Jurado** | Del 13 al 14 de diciembre (12:00 h) | El jurado elige a los otros tres ganadores. |
+| **Aviso** | 14 de diciembre, desde las 12:00 h | Se avisa en privado a las cuatro personas seleccionadas. |
 | **Entrega** | Miércoles 16 de diciembre, 11:30 h | Entrega de premios, anuncio de las categorías y sorteo presencial en Victoria FP. |
 
 **Categorías:** El más navideño, El más creativo u original y El más extravagante (jurado), y El favorito del público (votación). Primero se decide el favorito del público y después el jurado elige a los otros tres entre las candidaturas restantes: cada participante solo puede ganar una categoría.
@@ -52,17 +52,17 @@ Las bases completas están en `templates/bases.html` y en `static/docs/bases-con
 | Plantilla | Ruta | Descripción |
 |-----------|------|-------------|
 | `index.html` | `/` | Portada: «¿Tienes el jersey más navideño?», botones Participar y Votar, cuenta atrás, flyer del concurso (al pulsarlo se descarga), cómo funciona, categorías y patrocinio. |
-| `participar.html` | `/participar` | Normas, requisitos y formulario de candidatura: foto delantera y trasera, aceptación de las bases y confirmación de la foto. |
-| `votar.html` | `/votar` | Galería **anónima** de jerséis (solo se ve el nº de cada jersey) y botón de votar. |
-| `premios.html` | `/premios` | El premio, las cuatro categorías, cómo se eligen, la recogida presencial y el sorteo. |
-| `fechas.html` | `/fechas` | Cuenta atrás y línea de tiempo con las fases del concurso. |
-| `bases.html` | `/bases` | Bases legales completas, con índice y descarga en PDF. |
-| `privacidad.html` | `/privacidad` | Aviso de privacidad (pendiente de publicar por la organización). |
+| `participar.html` | `/participar.html` | Normas, requisitos y formulario de candidatura: foto delantera y trasera (opcional), aceptación de las bases y confirmación de la foto. |
+| `votar.html` | `/votar.html` | Galería **anónima** de jerséis (solo se ve el nº de cada jersey) y botón de votar. |
+| `premios.html` | `/premios.html` | El premio, las cuatro categorías, cómo se eligen, la recogida presencial y el sorteo. |
+| `fechas.html` | `/fechas.html` | Cuenta atrás y línea de tiempo con las fases del concurso. |
+| `bases.html` | `/bases.html` | Bases legales completas, con índice y descarga en PDF. |
+| `privacidad.html` | `/privacidad.html` | Política de privacidad, con descarga en PDF. |
 | `verificacion.html` | `/verificacion.html?resultado=…` | Adonde redirige el backend tras abrir el enlace del correo (`ok`, `caducado` o `invalido`): «¡Cuenta verificada!» o, si el enlace no vale, un campo para pedir otro correo. |
-| `recuperar.html` | `/recuperar` | «¿Has olvidado la contraseña?»: pide el correo y muestra «Revisa tu correo». |
+| `recuperar.html` | `/recuperar.html` | «¿Has olvidado la contraseña?»: pide el correo y muestra «Revisa tu correo». |
 | `restablecer-password.html` | `/restablecer-password.html?token=…` | Enlace del correo de recuperación (1 hora, un solo uso): contraseña nueva y «¡Contraseña cambiada!», o «Este enlace no vale» con el botón para pedir otro. |
-| `cuenta.html` | `/cuenta` | Mi cuenta: cambiar la contraseña y borrar la cuenta (con sesión). |
-| `admin.html` | `/admin` | Panel de administración: fechas del concurso, jerséis (buscador y retirar con motivo) y ganadores. Sin página de acceso propia: se entra con «Entrar» y la cuenta de admin va directa al panel. La cuenta de admin no participa (ni sube jersey, ni vota, ni se puede borrar). |
+| `cuenta.html` | `/cuenta.html` | Mi cuenta: cambiar la contraseña y borrar la cuenta (con sesión). |
+| `admin.html` | `/admin.html` | Panel de administración: fechas del concurso, jerséis (buscador y retirar con motivo) y ganadores. Sin página de acceso propia: se entra con «Entrar» y la cuenta de admin va directa al panel. La cuenta de admin no participa (ni sube jersey, ni vota, ni se puede borrar). |
 
 Todas las páginas públicas comparten la cabecera con el menú y el botón **Entrar**, la ventana de iniciar sesión / crear cuenta, el menú de usuario, las guirnaldas de los márgenes y el pie con el contacto de Victoria FP, sus redes y el patrocinador. Las dos páginas de administración tienen su propia cabecera.
 
@@ -86,7 +86,7 @@ Todas las páginas públicas comparten la cabecera con el menú y el botón **En
 ## Estructura del proyecto
 
 ```
-El-hilo-que-nos-une/
+frontend/
 ├── static/
 │   ├── css/
 │   │   └── styles.css                  # Todos los estilos (incluida la versión móvil)
@@ -125,7 +125,7 @@ El-hilo-que-nos-une/
 └── README.md
 ```
 
-Al montar el backend, `static/` y `templates/` van en `src/main/resources/static` y `src/main/resources/templates` del proyecto Spring Boot.
+Al publicar la web, los HTML de `templates/` van en la raíz y `static/` en `/static/` (ver [Integración con Spring Boot](#integración-con-spring-boot)).
 
 ---
 
@@ -133,7 +133,7 @@ Al montar el backend, `static/` y `templates/` van en `src/main/resources/static
 
 No hace falta Spring para ver el diseño: basta con **abrir cualquier HTML de `templates/` en el navegador** o usar Live Server.
 
-Sin servidor (`file://` o Live Server en el puerto 5500), `main.js` simula la sesión: cualquier inicio de sesión o registro «entra» y se guarda en `localStorage`, y cerrar sesión la borra.
+Sin el backend arrancado se ve el diseño, pero no se puede entrar, presentar un jersey ni votar. Para probarlo todo, abrid con Live Server la carpeta `frontend/`, no la raíz del repositorio (`http://localhost:5500/templates/index.html`) y arrancad el backend con el perfil `dev`: los enlaces de sus correos llevan a `http://localhost:5500/templates`.
 
 Para ver la versión móvil, abrir las herramientas de desarrollo del navegador (`F12`) y activar la vista de dispositivo (`Ctrl + Shift + M`).
 
@@ -143,70 +143,65 @@ Para ver la versión móvil, abrir las herramientas de desarrollo del navegador 
 
 ## Integración con Spring Boot
 
-Esto es lo que las plantillas esperan del backend.
+El backend está en la carpeta [`backend/`](../backend) y es una API JSON: **no** usa estas plantillas. Las páginas son HTML estático y `main.js` pide los datos con `fetch`. Los atributos `th:*` son del diseño original con Thymeleaf y hoy no hacen nada.
 
-### Rutas
+La documentación completa de la API es la `GUIA.md` del backend y su Swagger (`http://localhost:8080/swagger-ui.html`).
+
+### Dónde va cada cosa
+
+- **Publicado en Render:** front y API en dominios distintos. El `render.yaml` de la raíz crea el sitio y `render-build.sh` prepara `publico/` y escribe en `main.js` la dirección del backend (variable `API_URL`). Pasos en [`backend/GUIA.md`](../backend/GUIA.md), sección 12.
+- **Publicado en un servidor propio:** front y API en el mismo dominio. Los HTML de `templates/` van en la raíz (`/index.html`, `/verificacion.html`…), `static/` en `/static/`, y `/api/*` e `/imagenes/*` van al backend y a las fotos.
+- **En local:** el front en `http://localhost:5500` (Live Server) y el backend en `http://localhost:8080` con el perfil `dev`.
+
+### Rutas que usa `main.js`
 
 | Método | Ruta | Uso |
 |--------|------|-----|
-| `GET` | `/` | Portada |
-| `GET` | `/participar` | Normas y formulario de candidatura |
-| `POST` | `/participar` | Enviar candidatura (`multipart/form-data`, requiere sesión) |
-| `GET` | `/votar` | Galería de jerséis |
-| `POST` | `/votar/{id}` | Votar un jersey (requiere sesión) |
-| `GET` | `/premios` | Premios |
-| `GET` | `/fechas` | Fechas |
-| `GET` | `/bases` | Bases legales |
-| `GET` | `/privacidad` | Aviso de privacidad |
-| `POST` | `/api/auth/login` | Inicio de sesión: devuelve el JWT (lo llama `main.js`) |
-| `POST` | `/api/auth/registro` | Alta de usuario (lo llama `main.js`) |
-| — | — | Cerrar sesión: `main.js` borra el JWT, no llama al backend |
-| `GET` | `/api/auth/verificar?token=…` | Enlace del correo: el backend activa la cuenta y redirige a `/verificacion.html?resultado=…` |
-| `POST` | `/api/auth/reenviar-verificacion` | Pedir otro correo de activación (lo llama `main.js`) |
-| `POST` | `/api/auth/olvide-password` | Pedir el enlace para cambiar la contraseña (lo llama `main.js`) |
-| `POST` | `/api/auth/restablecer-password` | Poner la contraseña nueva con el `token` del enlace del correo (lo llama `main.js`) |
-| `GET` | `/admin/login` | Acceso de administración |
-| `POST` | `/admin/login` | Inicio de sesión de administración (Spring Security, rol ADMIN) |
-| `GET` | `/admin` | Panel de administración (solo rol ADMIN) |
-| `POST` | `/admin/ganadores` | Guardar ganadores |
-| `POST` | `/admin/jerseys/{id}/eliminar` | Borrar un jersey |
+| `GET` | `/api/fase` | Fase actual, fechas y hora del servidor |
+| `POST` | `/api/auth/login` | Entrar: devuelve el JWT |
+| `POST` | `/api/auth/registro` | Crear cuenta |
+| `POST` | `/api/auth/google` | «Continuar con Google» |
+| `GET` | `/api/auth/yo` | Comprobar que la sesión sigue valiendo |
+| `POST` | `/api/auth/reenviar-verificacion` | Pedir otro correo de activación |
+| `POST` | `/api/auth/olvide-password` | Pedir el enlace para cambiar la contraseña |
+| `POST` | `/api/auth/restablecer-password` | Poner la contraseña nueva con el `token` del enlace |
+| `POST` | `/api/cuenta/cambiar-password` | Cambiar la contraseña (devuelve un JWT nuevo) |
+| `POST` | `/api/cuenta/borrar` | Borrar la cuenta |
+| `POST` | `/api/jerseys` | Presentar un jersey (`multipart/form-data`) |
+| `GET` | `/api/jerseys/mios` | Tu candidatura |
+| `GET` | `/api/jerseys` | Galería anónima, desde que empieza la votación |
+| `GET` | `/api/votos/pendientes`, `/api/votos/mios` | Si te queda voto, y tu voto |
+| `POST` | `/api/votos` | Votar |
+| `GET` | `/api/resultados` | Ganadores, cuando se publican |
+| `GET` / `PUT` | `/api/admin/configuracion` | Ver y cambiar las fechas |
+| `GET` | `/api/admin/jerseys`, `/api/admin/votos`, `/api/admin/sospechosos`, `/api/admin/usuarios`, `/api/admin/resultados`, `/api/ranking` | Datos del panel |
+| `POST` | `/api/admin/jerseys/{id}/eliminar` | Retirar un jersey (solo antes de la votación) |
+| `PATCH` | `/api/admin/votos/{id}/anular` | Anular un voto (solo durante la votación) |
+| `PATCH` | `/api/admin/usuarios/{id}/activo` | Bloquear o desbloquear una cuenta |
+| `PUT` / `DELETE` | `/api/jurado/ganadores/{categoria}` | Marcar o quitar un ganador (solo en la decisión del jurado) |
 
-### Campos de los formularios
+El enlace del correo de activación (`GET /api/auth/verificar?token=…`) lo abre el navegador: el backend activa la cuenta y redirige a `verificacion.html?resultado=…`. Cerrar sesión no llama al backend: `main.js` borra el JWT.
 
-- **Login:** `username` (correo), `password`, `remember-me`
-- **Registro:** `nombre`, `email`, `password`, `password2`, `mayorEdad`, `aceptaBases`. `mayorEdad` es obligatorio: el backend debe rechazar el alta si no llega a `true`
-- **Candidatura:** `fotoDelantera`, `fotoTrasera` (JPG, PNG o WebP), `aceptaBases`, `confirmaRequisitos`. Los datos del participante salen de su cuenta.
-- **Verificar cuenta:** `token`
-- **Recuperar contraseña:** `email`
-- **Contraseña nueva:** `token`, `password`, `password2`
-- **Acceso admin:** `username`, `password`
-- **Ganadores:** `navideno`, `creativo`, `extravagante`, `publico` = id del jersey ganador (si una categoría no se elige, no se envía)
+### Campos que se envían
 
-### Datos del modelo
+- **Login:** `email`, `password`
+- **Registro:** `nombre`, `email`, `password` (de 8 a 32 caracteres), `mayorDe18`, `aceptaPrivacidad`, `aceptaConsentimiento`, `captchaToken`. El backend rechaza el alta si falta alguna de las tres casillas
+- **Candidatura:** `foto` (delante, obligatoria) y `fotoTrasera` (detrás, opcional), JPG o PNG de hasta 10 MB. Los datos del participante salen de su cuenta
+- **Voto:** `{ "votos": [{ "jerseyId": 12, "puntos": 1 }] }`
+- **Contraseña nueva:** `token`, `password`
+- **Retirar un jersey:** `motivo`
+- **Ganador:** `jerseyId`. Las categorías son `NAVIDENO`, `ORIGINAL`, `EXTRAVAGANTE` y `POPULAR` (esta, solo si hay empate)
 
-| Atributo | Dónde se usa | Descripción |
-|----------|--------------|-------------|
-| `usuario` | Todas | Usuario con sesión (`nombre`, `email`), o `null` si no hay sesión |
-| `inscripcionAbierta` | Participar | `true` activa el formulario; si falta, queda desactivado |
-| `votacionAbierta` | Votar | `true` muestra votos y el botón de votar |
-| `jerseys` | Votar | Lista de jerséis: `id`, `imagenDelanteraUrl`, `votos`. **Anónimo:** no enviar a esta vista ningún dato del participante |
-| `jerseys` | Admin | Lista de jerséis: `id`, `autor`, `autorId`, `autorEmail`, `imagenDelanteraUrl`, `imagenTraseraUrl`, `votos`, `fechaSubida` |
-| `totalVotos`, `ganadores`, `masVotado` | Admin | Total de votos; ganadores actuales (`navideno`, `creativo`, `extravagante`, `publico`: id o `null`); jersey más votado (opcional) |
-| `finSubida` / `finSubidaTexto` | Inicio | Cierre de la subida para la cuenta atrás (ISO y texto). Por defecto, 10 de diciembre a las 10:00 |
-| `fechaEntregaTexto` | Premios, fechas | Fecha del acto. Si falta: «Fecha pendiente de confirmar» |
-| `mensaje` / `error` | Participar, votar, admin, cuenta | Avisos de éxito o error tras un envío |
-
-Los jerséis **no tienen nombre**: se identifican por su nº (`id`). En el panel se distinguen por nº, fecha de subida y fotos, y el buscador filtra por nombre del participante o por nº. Cada participante (`autorId`) solo puede ganar una categoría: el panel lo avisa, pero conviene comprobarlo también en el servidor.
+Los errores llegan siempre como `{ codigo, mensaje, campos }`, y `mensaje` se puede enseñar tal cual.
 
 ### Detalles de la integración
 
-- `<body data-logged="...">` indica a `main.js` si hay sesión.
+- Las peticiones con sesión llevan `Authorization: Bearer <token>`. `<body data-logged="...">` lo pone `main.js` según haya sesión o no.
 - Sin sesión, al tocar una foto del formulario de candidatura, soltar una foto o pulsar «Votar», se abre la ventana de iniciar sesión / crear cuenta (`data-requires-auth="mensaje"`).
-- Si el login falla (`?error`), la ventana se abre sola con el aviso (`data-auto-open`).
-- El enlace «¿Has olvidado la contraseña?» de la ventana de entrar lleva a `/recuperar`.
-- `/admin` debe estar protegido con el rol ADMIN; sin sesión, Spring Security redirige a `/admin/login` (`?error` si falla, `?logout` al salir).
-- En el panel, «Borrar» pide confirmación en una ventana antes de enviar, y el buscador (`data-admin-search`) oculta las tarjetas que no coinciden.
-- La cuenta atrás de `fechas.html` cambia de fase sola según el calendario (`FASES` en `main.js`) y la línea de tiempo marca los hitos pasados y el siguiente según su `data-date`.
+- El enlace «¿Has olvidado la contraseña?» de la ventana de entrar lleva a `recuperar.html`.
+- `admin.html` no tiene acceso propio: sin sesión vuelve a la portada con la ventana de entrar abierta (`index.html?entrar`). Lo que protege los datos es el backend, que exige el rol `ADMIN`.
+- Las fechas salen de `GET /api/fase` (las pone el admin). Las de `calendario` en `main.js` solo se usan si la API no contesta.
+- **CAPTCHA:** `TURNSTILE_SITEKEY` en `main.js`. Con Live Server (puerto 5500) no se pinta, porque el backend lo tiene desactivado en el perfil `dev`.
 
 ### Continuar con Google
 
@@ -224,7 +219,7 @@ Para activarlo hay que poner el **ID de cliente** de Google Cloud en `GOOGLE_CLI
 ## Personalización
 
 - **Flyer de la portada:** para cambiarlo, sustituir `static/img/flyer.jpg` por la imagen nueva con el mismo nombre. Está pensado para A4 vertical; si tiene otra proporción, cambiar `aspect-ratio` en `.hero__flyer`. Al pulsarlo se descarga como `flyer-el-hilo-que-nos-une.jpg` (atributo `download` en `index.html`).
-- **Fechas:** en `FASES` (`main.js`) y en los `data-date` de `fechas.html`.
+- **Fechas:** las cambia el admin en su panel. Las de reserva, por si la API no contesta, están en `calendario` (`main.js`) y en los `data-date` de `fechas.html`. Los textos fijos (bases, votar, participar…) hay que cambiarlos a mano.
 - **Añadir un patrocinador:** copiar el bloque `<a class="sponsor">` del pie de cada plantilla, con su web, y guardar el logo en `static/img/patrocinadores/`.
 - **Colores y estilos:** en `static/css/styles.css`. Los ajustes para móvil están en los bloques `@media (max-width: …)` de cada sección.
 - **Inicio de sesión con Google:** `GOOGLE_CLIENT_ID` en `main.js` (ver [Continuar con Google](#continuar-con-google)).
@@ -233,13 +228,7 @@ Para activarlo hay que poner el **ID de cliente** de Google Cloud en `GOOGLE_CLI
 
 ## Pendiente
 
-- [ ] Backend en Spring Boot: entidades `Usuario`, `Jersey` y `Voto`, controladores, seguridad y almacenamiento de imágenes
-- [ ] Publicar el aviso de privacidad definitivo (`privacidad.html`)
-- [ ] Herramienta para que los administradores retiren fotos y candidaturas
-- [ ] Controlar que haya un único voto por persona
-- [ ] Decidir si el registro pide teléfono (las bases lo exigen para inscribirse)
-- [ ] Decidir qué foto se ve en la galería: la candidatura sube dos (`fotoDelantera` y `fotoTrasera`), pero `votar.html` solo muestra una (`imagenDelanteraUrl`)
-- [ ] Aclarar cuántas candidaturas puede presentar cada cuenta: la portada dice «Una foto por persona», pero el panel de administración admite hasta 3 jerséis por cuenta
+- [ ] Rehacer `static/docs/bases-concurso.pdf`: todavía pide el teléfono, y `bases.html` ya no
 
 ---
 

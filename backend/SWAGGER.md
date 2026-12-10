@@ -11,7 +11,7 @@ Se genera a partir del código, así que **siempre está al día**: si alguien c
 ## 1. Lo que necesitas (solo la primera vez)
 
 1. **Java 21 o superior.** Compruébalo en una terminal con `java -version`.
-2. **El repositorio del backend** clonado en tu ordenador.
+2. **Este repositorio** clonado en tu ordenador. El backend está en la carpeta `backend/`.
 3. **Una base de datos MySQL 8 en tu ordenador.** Elige una opción:
    - **Con Docker** (lo más fácil): en la carpeta del backend, ejecuta
      ```powershell
@@ -152,7 +152,7 @@ El admin no puede hacerlo todo (por ejemplo, el jurado es otro rol). Para probar
    }
    ```
    En tu ordenador el CAPTCHA está desactivado, así que no hace falta `captchaToken`.
-2. **El correo de verificación no se envía:** aparece escrito en la **consola donde arrancaste el backend**. Busca el enlace (`…/api/auth/verificar?token=…`), cópialo y ábrelo en el navegador. Te llevará a `/verificacion.html`, que puede dar 404 si el front aún no la tiene, pero **la cuenta ya queda activada**.
+2. **El correo de verificación no se envía:** aparece escrito en la **consola donde arrancaste el backend**. Busca el enlace (`…/api/auth/verificar?token=…`), cópialo y ábrelo en el navegador. Te llevará a `verificacion.html` del front (`http://localhost:5500/templates`). Si no tienes el front abierto con Live Server, esa página no cargará, pero **la cuenta ya queda activada**.
 3. Haz login con ese usuario (`POST /api/auth/login`) y pega su token en **Authorize**.
 
 Si intentas entrar sin haber abierto el enlace, el login responde **403 `CUENTA_NO_VERIFICADA`**.

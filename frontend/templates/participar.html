@@ -154,7 +154,7 @@
 
       <!-- ===== FORMULARIO DE CANDIDATURA =====
            main.js lo manda a la API: POST /api/jerseys · multipart/form-data · Authorization: Bearer <token>
-           Campos: foto (delante), fotoTrasera (detrás) (MultipartFile). aceptaBases y confirmaRequisitos solo se comprueban aquí.
+           Campos: foto (delante), fotoTrasera (detrás, opcional) (MultipartFile). aceptaBases y confirmaRequisitos solo se comprueban aquí.
            Los datos del participante salen de su cuenta (usuario en sesión).
            Sin sesión, al elegir una foto, soltarla o enviar, se abre la ventana de entrar / crear cuenta (main.js).
            main.js pregunta GET /api/fase: solo con fase SUBIDA activa el formulario. Si no, queda desactivado. -->
@@ -162,12 +162,12 @@
         <div class="form-panel__head">
           <span class="eyebrow"><svg class="icon"><use href="#i-star"/></svg>Del 6 al 10 de diciembre</span>
           <h2 id="form-title">Tu candidatura</h2>
-          <p class="muted">Sube una foto de la parte de delante y otra de la parte de detrás de tu jersey.</p>
+          <p class="muted">Sube una foto de la parte de delante de tu jersey y, si quieres, otra de la parte de detrás.</p>
         </div>
 
         <div class="notice" th:unless="${inscripcionAbierta}" style="margin-bottom:22px" data-participar-cerrado>
           <svg class="icon"><use href="#i-lock"/></svg>
-          <p><strong>Las inscripciones todavía no están abiertas.</strong> Podrás presentar tu jersey del 6 de diciembre a las 10:00 al 10 de diciembre a las 10:00.</p>
+          <p><strong>Las inscripciones todavía no están abiertas.</strong> Podrás presentar tu jersey del 6 de diciembre a las 12:00 al 10 de diciembre a las 12:00.</p>
         </div>
 
         <div class="alert alert--ok" th:if="${mensaje}" role="status" hidden th:hidden="${false}" data-participar-ok>
@@ -221,9 +221,9 @@
                 </label>
               </div>
               <div class="field">
-                <span class="label">Parte de detrás <span class="req">*</span></span>
+                <span class="label">Parte de detrás (opcional)</span>
                 <label class="dropzone">
-                  <input type="file" name="fotoTrasera" accept="image/jpeg, image/png" required>
+                  <input type="file" name="fotoTrasera" accept="image/jpeg, image/png">
                   <span class="dropzone__icon"><svg class="icon"><use href="#i-upload"/></svg></span>
                   <strong>Foto de detrás</strong>
                   <small>Arrastra la imagen o haz clic<br>JPG o PNG · máx. 10 MB</small>

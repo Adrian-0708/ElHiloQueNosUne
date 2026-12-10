@@ -127,7 +127,7 @@ const r = await fetch("/api/auth/registro", {
 if (!r.ok) turnstile.reset();   // el token es de UN solo uso: si el registro falla, hay que generar otro
 ```
 
-Para probar en local, usad la sitekey de prueba `1x00000000000000000000AA` (siempre aprueba). En el backend el CAPTCHA está desactivado en el perfil `dev`; para probarlo de verdad, poned `app.captcha.activado=true` en `application-dev.properties`.
+En local el CAPTCHA está desactivado en los dos lados: el front no lo pinta con Live Server (puerto 5500) y el backend no lo pide en el perfil `dev`. Para probarlo de verdad, poned `app.captcha.activado=true` en `application-dev.properties` y, en `TURNSTILE_SITEKEY` de `main.js`, la sitekey de prueba `1x00000000000000000000AA` (siempre aprueba) para el puerto 5500.
 
 **¿Has olvidado tu contraseña?** Son dos pasos y **dos páginas del front**:
 
@@ -142,7 +142,7 @@ await fetch("/api/auth/olvide-password", {
 
 // 2) Al usuario le llega un correo con un enlace a la página del front
 //    /restablecer-password.html?token=XXXX  (dura 1 hora y solo vale una vez).
-//    Esa página pide la contraseña nueva (8 a 72 caracteres) y la manda junto con el token:
+//    Esa página pide la contraseña nueva (8 a 32 caracteres) y la manda junto con el token:
 const token = new URLSearchParams(location.search).get("token");
 const r = await fetch("/api/auth/restablecer-password", {
   method: "POST",
@@ -314,9 +314,11 @@ Con el backend arrancado **en tu ordenador** (perfil `dev`), abre **http://local
 
 Pasadle este enlace al grupo del front: es la documentación oficial y siempre está al día, porque se genera a partir del código. El paso a paso, con recetas y errores típicos, está en [SWAGGER.md](SWAGGER.md).
 
-### CORS (solo en desarrollo)
+### CORS
 
-Por seguridad, el navegador bloquea que una página de `localhost:5500` (Live Server) llame a `localhost:8080`, porque son **orígenes distintos**. El perfil `dev` ya permite esos dos orígenes. En producción no hace falta: el front y la API van en el mismo dominio (sección 11).
+Por seguridad, el navegador bloquea que una página de `localhost:5500` (Live Server) llame a `localhost:8080`, porque son **orígenes distintos**. El perfil `dev` ya permite esos dos orígenes.
+
+Por lo mismo, en `dev` los enlaces a páginas del front (`verificacion.html`, `restablecer-password.html`) van a `http://localhost:5500/templates`: abrid con Live Server la carpeta `frontend/` (no la raíz del repositorio). Si abrís otra carpeta, poned la dirección en la variable `URL_FRONT`. En producción depende de dónde se publique: en el VPS el front y la API van en el mismo dominio y no hace falta nada (sección 11); en Render van en dominios distintos y sí (sección 12).
 
 ---
 
@@ -476,7 +478,7 @@ La primera vez tarda un poco (descarga las dependencias). Cuando veas `Started J
 ### Probar el flujo completo en Swagger
 
 1. `POST /api/auth/registro` con tu email.
-2. En desarrollo el correo **no se envía** (salvo que configures uno, ver "Correo" más abajo): aparece en la **consola** del backend. Copia el enlace y ábrelo en el navegador para verificar la cuenta. Te redirigirá a `/verificacion.html`, que dará 404 hasta que el front haga esa página, pero la cuenta ya queda activada.
+2. En desarrollo el correo **no se envía** (salvo que configures uno, ver "Correo" más abajo): aparece en la **consola** del backend. Copia el enlace y ábrelo en el navegador para verificar la cuenta. Te redirigirá a `verificacion.html` del front (`http://localhost:5500/templates`). Si no tienes el front abierto con Live Server, esa página no cargará, pero la cuenta ya queda activada.
 3. Entra como admin y fija las fechas con `PUT /api/admin/configuracion` (las 6; por ejemplo, subida abierta ahora). Ver "Fases y calendario del concurso".
 4. Entra con tu usuario, sube una foto, cambia las fechas para abrir la votación, vota… y luego la fase del jurado y los resultados.
 
@@ -571,7 +573,7 @@ Los tests prueban el concurso de principio a fin sobre un **MySQL de verdad**, c
 
 ### Tests automáticos en GitHub
 
-Además, **GitHub los ejecuta solo** en cada Pull Request y cada vez que se fusiona algo en `main` (archivo `.github/workflows/tests.yml`). En el PR aparece:
+Además, **GitHub los ejecuta solo** en cada Pull Request y cada vez que se fusiona algo en `main` (archivo `.github/workflows/tests.yml`, en la raíz del repositorio). En el PR aparece:
 
 - ✅ **All checks have passed**: todos los tests pasan, se puede fusionar.
 - ❌ **Some checks were not successful**: algo se ha roto. Pulsa **Details** para ver qué test falla y por qué; el detalle de cada test está en **Summary → Artifacts → informes-de-tests**. Arreglad el fallo y subid otro commit a la misma rama: los tests se vuelven a ejecutar solos.
@@ -613,7 +615,7 @@ Ejemplo: "los jerseys tienen un título".
 | ~~CAPTCHA en el registro~~ ✅ | `auth/VerificadorCaptcha` | Hecho. Campo `captchaToken`; errores `CAPTCHA_OBLIGATORIO`/`CAPTCHA_INVALIDO` (400) y `CAPTCHA_NO_DISPONIBLE` (503). Falta crear el widget en Cloudflare |
 | ~~Bloquear correos temporales~~ ✅ | `auth/DetectorCorreoTemporal` | Hecho. Lista en `resources/correos-temporales.txt`; error `EMAIL_TEMPORAL` (400) |
 | ~~Límite de peticiones por IP~~ ✅ | `seguridad/LimitadorPeticiones` | Hecho. Login, registro y reenvío del correo; error `DEMASIADAS_PETICIONES` (429). Límites en `app.limites.*` |
-| ~~Panel de sospechosos~~ ✅ | `admin/AnalizadorSospechosos` | Hecho. `GET /api/admin/sospechosos`: ráfagas de registros/votos por IP, mismo favorito y papeletas idénticas. Falta la pantalla en el front |
+| ~~Panel de sospechosos~~ ✅ | `admin/AnalizadorSospechosos` | Hecho. `GET /api/admin/sospechosos`: ráfagas de registros/votos por IP, mismo favorito y papeletas idénticas. El front lo enseña en `admin.html` |
 | Almacén SFTP | nuevo `imagen/AlmacenSftp.java` | Solo si ASIR monta SFTP en vez de FTP/FTPS |
 | ~~Decidir el sistema de votación~~ ✅ | `voto/VotoService` | Hecho. Un voto por persona; empate en cabeza lo decide el jurado (migración `V11__un_voto_por_persona.sql`; antes 3-2-1, V2) |
 | Despliegue | con ASIR | VPS + Docker + túnel de Cloudflare: ver sección 11 |
@@ -621,7 +623,7 @@ Ejemplo: "los jerseys tienen un título".
 ### Cambios respecto al documento de diseño
 
 - **De PostgreSQL a MySQL (diciembre de 2026):** el hosting del concurso trae MySQL. Las 13 migraciones de PostgreSQL (V1–V13) se juntaron en una sola, `V1__esquema_inicial.sql`, con las mismas tablas: las migraciones que se citan abajo están en el historial de Git. Lo que cambia en MySQL está explicado al principio de esa V1: claves ajenas siempre con `FOREIGN KEY`, fechas `DATETIME` en UTC, `COLLATE utf8mb4_bin` en emails y tokens, y la columna calculada `votos.votante_si_valido`, que sustituye a los índices únicos parciales de PostgreSQL (los votos anulados no cuentan).
-- **Verificación de email:** `GET /api/auth/verificar?token=…` activa la cuenta y **redirige** a `/verificacion.html?resultado=ok|caducado|invalido`. El front debe crear esa página.
+- **Verificación de email:** `GET /api/auth/verificar?token=…` activa la cuenta y **redirige** a `/verificacion.html?resultado=ok|caducado|invalido`, una página del front.
 - **Eliminar jersey:** es `POST /api/admin/jerseys/{id}/eliminar` con `{"motivo": "…"}` (no `DELETE`), porque lleva un cuerpo con el motivo.
 - **Fases nuevas:** `PREPARACION` (antes de que empiece la subida o mientras el admin no ha puesto fechas), `DECISION_JURADO`, `ESPERA_RESULTADOS` y `RESULTADOS` (sustituye a `CERRADO`). Calendario: subida del 6 al 10 de diciembre, votación del 10 al 13, jurado del 13 al 14 y resultados el 16, siempre a las 12:00. Dos fechas nuevas en la configuración: `finJurado` y `publicacionResultados` (migración `V6__jurado_elige_ganadores.sql`).
 - **Un voto por persona** (sustituye al 3-2-1; migración `V11__un_voto_por_persona.sql`): cada usuario vota UN jersey (no el suyo) con `POST /api/votos` `{"votos":[{"jerseyId":12,"puntos":1}]}`. `VotoService.MAX_VOTOS = 1` y la BD solo admite `puntos = 1`. `GET /api/votos/pendientes` devuelve `[1]` si aún puede votar (o le anularon el voto) y `[]` si ya votó. Si te anulan el voto, puedes votar a otro jersey (no al mismo).
@@ -657,7 +659,7 @@ Según el plan de ASIR ("Documentación despliegue de servicios en VPS"): VPS de
                                               │  todo lo demás → front    (servidor de archivos estáticos)
 ```
 
-- **Front y API en el MISMO dominio** (`https://elhiloquenosune.es`). En Cloudflare, **Zero Trust → Networks → Tunnels → Public Hostname**: una entrada con *Path* `api/*` → `http://localhost:8080`, otra con `imagenes/*` → quien enseñe las fotos (ver "Fotos"), y otra sin *Path* → el front. El orden importa: las que tienen *Path*, primero. Si se separan en dominios distintos, fallan las llamadas del front (CORS) y los enlaces de los correos.
+- **Front y API en el MISMO dominio** (`https://elhiloquenosune.es`). En Cloudflare, **Zero Trust → Networks → Tunnels → Public Hostname**: una entrada con *Path* `api/*` → `http://localhost:8080`, otra con `imagenes/*` → quien enseñe las fotos (ver "Fotos"), y otra sin *Path* → el front. El orden importa: las que tienen *Path*, primero. Si se separan en dominios distintos, hacen falta `URL_FRONT`, `CORS_ORIGENES` y la dirección de la API en el front (como en Render, sección 12).
 - **Un solo dominio principal.** `.com`, `.info` y `.store` tienen que **redirigir** a `elhiloquenosune.es` (Cloudflare → *Rules → Redirect Rules*). Si cada uno abriera la web, los enlaces de los correos y el CAPTCHA solo funcionarían en uno.
 - **IP real del visitante:** Cloudflare la manda en `X-Forwarded-For` y el backend ya la lee (`server.forward-headers-strategy=native`). No hay que configurar nada más, **siempre que el puerto 8080 no esté abierto a Internet** (ver Docker).
 
@@ -756,3 +758,74 @@ Y copia de la carpeta de fotos del FTP.
 
 - **IONOS:** los dominios tienen **renovación automática**; el precio del primer año es de oferta. Si no se van a mantener, desactivar la renovación.
 - **Contabo:** pago mensual. Decidir quién lo paga y darlo de baja al acabar el concurso (y antes, hacer lo que se decida con los datos).
+
+---
+
+## 12. Despliegue en Render
+
+Otra forma de publicar el proyecto, sin VPS. El `render.yaml` de la raíz del repositorio (un *Blueprint*) crea los tres servicios:
+
+| Servicio | Carpeta | Qué es | Plan | Coste al mes (dic. 2026) |
+| --- | --- | --- | --- | --- |
+| `jerseys-mysql` | `backend/render/mysql/` | MySQL 8.4, sin acceso desde Internet, con disco de 1 GB | `0.5c-512mb` | 7 $ + 0,25 $ |
+| `jerseys-backend` | `backend/` | Este backend, con un disco de 5 GB para las fotos | `1c-2g` | 25 $ + 1,25 $ |
+| `el-hilo-que-nos-une` | `frontend/` | Sitio estático | gratis | 0 $ |
+
+Total: unos **33,50 $ al mes**. Mirad el precio en Render antes de confirmar.
+
+**No sirve un plan más barato para el backend.** El gratuito no tiene disco (se perderían las fotos), se duerme a los 15 minutos y bloquea los puertos 25, 465 y 587 del correo. Con el de 512 MB el backend arranca, pero una sola subida de dos fotos de 12 megapíxeles lo deja sin memoria y se cae (probado en Docker con ese límite).
+
+### Cómo llegan las peticiones
+
+```
+ Navegador ──► https://<front>.onrender.com     (páginas, CSS, JS)
+     └───────► https://<backend>.onrender.com   /api/*  e  /imagenes/*  ──red privada──► MySQL
+```
+
+El front y la API van en **dominios distintos**, así que hacen falta estas variables. Ya están en `render.yaml`:
+
+- `API_URL` (front): dirección del backend. `render-build.sh` la escribe en `main.js` al publicar.
+- `URL_FRONT` (back): dirección del front. Se usa en los correos y, a través de `CORS_ORIGENES`, para que el navegador deje al front llamar a la API.
+- `SERVER_TOMCAT_REMOTEIP_REMOTEIPHEADER=CF-Connecting-IP` (back): de dónde se saca la IP real del visitante.
+
+### Pasos
+
+1. Subid los cambios a GitHub. Quien cree los servicios tiene que dar a Render acceso a este repositorio.
+2. Render → **New → Blueprint** → este repositorio. Pide estos valores:
+
+   | Variable | Valor |
+   | --- | --- |
+   | `URL_FRONT` | `https://el-hilo-que-nos-une.onrender.com` (sin `/` al final) |
+   | `API_URL` | `https://jerseys-backend.onrender.com` (sin `/` al final) |
+   | `ADMIN_EMAIL`, `ADMIN_PASSWORD` 🔒 | La cuenta de administración |
+   | `MAIL_HOST`, `MAIL_USUARIO`, `MAIL_PASSWORD` 🔒, `MAIL_REMITENTE` | Los del correo (sección "Correo"). Sin ellos el backend no arranca |
+   | `TURNSTILE_SECRETO` 🔒 | La clave secreta del CAPTCHA |
+
+   Las contraseñas de MySQL, `JWT_SECRETO` y `HASH_SECRETO` las genera Render. Si el backend falla la primera vez porque MySQL todavía no estaba listo, **Manual Deploy → Deploy latest commit**.
+3. **Comprobad las dos direcciones.** Si un nombre ya estaba cogido, Render añade letras al final. En ese caso, corregid `URL_FRONT` (back) o `API_URL` (front) en **Environment** y volved a desplegar.
+4. Autorizad el dominio del front:
+   - **Cloudflare → Turnstile →** el widget → *Hostnames*. Sin esto, nadie puede registrarse.
+   - **Google Cloud → Google Auth Platform → Clientes →** *Orígenes autorizados de JavaScript*. Sin esto, no funciona «Continuar con Google».
+
+### Comprobaciones
+
+1. `https://<backend>.onrender.com/api/fase` responde, y `/swagger-ui.html` **no** (404).
+2. Como admin, `POST /api/admin/correo/prueba`: llega el correo.
+3. Poned las 6 fechas. Registraos con una cuenta nueva: el CAPTCHA funciona y el enlace del correo acaba en el front.
+4. Subid un jersey y volved a desplegar el backend: la foto se sigue viendo (está en el disco).
+5. **IP real:** registrad dos cuentas, una con el wifi y otra con los datos del móvil. En `GET /api/admin/usuarios`, su `ipRegistroHash` tiene que ser **distinto**; y con dos cuentas desde el mismo wifi, igual. Si no es así, el límite de peticiones y el panel de sospechosos no sirven: la cabecera `CF-Connecting-IP` no viene en la documentación de Render.
+
+### Pasar `elhiloquenosune.es` a Render
+
+> ⚠️ Al cambiar el DNS, la web publicada deja de verse y se ve la de Render, con **su** base de datos. Antes hay que copiar las cuentas, los jerséis, los votos y las fotos de la web actual, y probarlo. No lo hagáis durante la votación.
+
+1. En `el-hilo-que-nos-une` → **Settings → Custom Domains**: `elhiloquenosune.es`. En `jerseys-backend`: `api.elhiloquenosune.es`. Render dice qué registros DNS hay que crear.
+2. Back: `URL_FRONT=https://elhiloquenosune.es` (en **Environment**) y `URL_PUBLICA` a `https://api.elhiloquenosune.es` (en `render.yaml`). Front: `API_URL=https://api.elhiloquenosune.es`. Volved a desplegar los dos.
+3. Añadid el dominio en Turnstile y en Google, como en el paso 4 de arriba.
+
+### Durante el concurso
+
+- **Cada despliegue del backend lo para un momento**, porque tiene disco. Cada `push` a la rama desplegada lo provoca: no fusionéis nada en las horas de cierre.
+- **Subidas a la vez:** las fotos se analizan de dos en dos (`ProcesadorImagenes`) y las demás esperan. En las pruebas, 15 personas subiendo dos fotos a la vez tardaron como mucho un minuto.
+- **Copias:** Render guarda una copia diaria de cada disco durante 7 días, pero para la base de datos recomienda `mysqldump`. Desde **Shell** en `jerseys-mysql`: `mysqldump --single-transaction --no-tablespaces -u jerseys -p jerseys`.
+- **Al acabar,** borrad los servicios: se pagan aunque nadie los use. Antes, guardad lo que haga falta, porque los discos se borran con ellos.

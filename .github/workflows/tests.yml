@@ -29,6 +29,9 @@ jobs:
     name: Tests del backend
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
 
     steps:
       - name: Descargar el código
@@ -39,6 +42,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+          cache-dependency-path: backend/pom.xml
           cache: maven   # guarda las librerías descargadas para que la próxima vez vaya más rápido
 
       - name: Ejecutar los tests
@@ -49,5 +53,5 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: informes-de-tests
-          path: target/surefire-reports/
+          path: backend/target/surefire-reports/
           retention-days: 7

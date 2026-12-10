@@ -90,7 +90,7 @@ public class AuthController {
     @Operation(summary = "Activa la cuenta (enlace del correo) y redirige al front")
     public ResponseEntity<Void> verificar(@RequestParam String token) {
         var resultado = authService.verificar(token);
-        URI destino = URI.create(props.urlPublica() + "/verificacion.html?resultado="
+        URI destino = URI.create(props.urlFront() + "/verificacion.html?resultado="
                 + resultado.name().toLowerCase());
         return ResponseEntity.status(HttpStatus.FOUND).header(HttpHeaders.LOCATION, destino.toString()).build();
     }

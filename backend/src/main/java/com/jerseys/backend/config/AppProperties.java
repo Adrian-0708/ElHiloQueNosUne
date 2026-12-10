@@ -9,12 +9,16 @@ import java.util.List;
  * Todas las propiedades "app.*" de application.properties, en un objeto Java con tipos.
  * Spring rellena este record al arrancar. Para usarlo, pídelo en un constructor:
  *     public MiServicio(AppProperties props) { ... }
+ *
+ * urlPublica: donde responde la API. urlFront: donde están las páginas del front (verificacion.html,
+ * restablecer-password.html...). En producción son la misma; en vuestro ordenador, no.
  */
 @ConfigurationProperties(prefix = "app")
 public record AppProperties(
         Jwt jwt,
         Hash hash,
         String urlPublica,
+        String urlFront,
         Privacidad privacidad,
         Admin admin,
         Correo correo,

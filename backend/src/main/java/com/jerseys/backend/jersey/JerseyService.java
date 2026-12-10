@@ -18,6 +18,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionOperations;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.Clock;
@@ -48,10 +49,11 @@ public class JerseyService {
     private final CorreoService correo;
     private final AppProperties props;
     private final Clock reloj;
+    private final TransactionOperations transaccion;
 
     public JerseyService(JerseyRepository jerseys, UsuarioRepository usuarios, FaseService fases,
                          ProcesadorImagenes procesador, AlmacenImagenes almacen, CorreoService correo,
-                         AppProperties props, Clock reloj) {
+                         AppProperties props, Clock reloj, TransactionOperations transaccion) {
         this.jerseys = jerseys;
         this.usuarios = usuarios;
         this.fases = fases;
@@ -60,20 +62,41 @@ public class JerseyService {
         this.correo = correo;
         this.props = props;
         this.reloj = reloj;
+        this.transaccion = transaccion;
     }
 
     /**
      * Sube un jersey con su foto de delante (obligatoria) y, si se envía, la de detrás (opcional).
      * Las dos pasan por las mismas comprobaciones (formato, caras, contenido inapropiado).
+     *
+     * No lleva @Transactional a propósito: analizar las fotos tarda segundos, y dentro de una transacción
+     * cada subida tendría ocupada una conexión a la base de datos todo ese tiempo. Con una clase entera
+     * subiendo a la vez se acababan las conexiones y fallaba toda la web.
      */
-    @Transactional
     public MiJerseyResponse subir(Long usuarioId, MultipartFile foto, MultipartFile fotoTrasera) {
-        fases.exigir("subir jerseys", Fase.SUBIDA);
+        // 1. Comprobación rápida, para no analizar las fotos de quien no puede subirlas
+        transaccion.executeWithoutResult(estado -> {
+            fases.exigir("subir jerseys", Fase.SUBIDA);
+            exigirQuePuedeSubir(usuarioId);
+        });
 
+        // 2. Se comprueban LAS DOS fotos y solo después se guarda nada: si la de detrás no vale,
+        // no queremos haber dejado la de delante subida en el FTP.
+        byte[] delante = procesador.procesar(foto);
+        byte[] detras = hayArchivo(fotoTrasera) ? procesarTrasera(fotoTrasera) : null;
+
+        // 3. Se vuelve a comprobar (pudo subir otro jersey mientras tanto) y se guarda
+        return transaccion.execute(estado -> guardar(exigirQuePuedeSubir(usuarioId), delante, detras));
+    }
+
+    /** Hay que llamarlo dentro de una transacción: deja bloqueada la fila del usuario hasta que termine. */
+    private Usuario exigirQuePuedeSubir(Long usuarioId) {
         // Bloqueamos la fila del usuario hasta el final de la transacción. Si sube dos jerseys a la vez
         // (doble clic, dos pestañas...), la segunda subida espera aquí a que termine la primera, y al
         // contar ya ve el jersey nuevo. Sin esto, las dos contarían "0" y se colarían dos jerseys.
         Usuario usuario = usuarios.findByIdBloqueando(usuarioId)
+                // Pudo borrar la cuenta (o desactivarla el admin) mientras se analizaban las fotos
+                .filter(Usuario::puedeIniciarSesion)
                 .orElseThrow(() -> ApiException.noEncontrado("USUARIO_NO_ENCONTRADO", "Usuario no encontrado"));
         // La cuenta de administración no participa en el concurso
         if (usuario.getRol() == Rol.ADMIN) {
@@ -85,12 +108,10 @@ public class JerseyService {
             throw ApiException.conflicto("LIMITE_DE_JERSEYS",
                     "Ya tienes un jersey en el concurso. Solo se permite uno por persona.");
         }
+        return usuario;
+    }
 
-        // Primero se comprueban LAS DOS fotos y solo después se guarda nada: si la de detrás no vale,
-        // no queremos haber dejado la de delante subida en el FTP.
-        byte[] delante = procesador.procesar(foto);
-        byte[] detras = hayArchivo(fotoTrasera) ? procesarTrasera(fotoTrasera) : null;
-
+    private MiJerseyResponse guardar(Usuario usuario, byte[] delante, byte[] detras) {
         // Nombres aleatorios: imposibles de adivinar y sin datos del usuario
         String nombreDelante = UUID.randomUUID() + ".jpg";
         String nombreDetras = detras == null ? null : UUID.randomUUID() + ".jpg";

@@ -11,15 +11,15 @@
      Las fechas buenas salen de GET /api/fase (las pone el admin) y «ahora» es la hora del servidor, no la del
      ordenador de quien visita: si su reloj va mal o está en otra zona horaria, la cuenta atrás no se desajusta.
      Todo se enseña en hora de Madrid (timeZone "Europe/Madrid").
-     Mientras llega la respuesta, o si la API no contesta, se usan estas (calendario de las bases, 10:00 h
+     Mientras llega la respuesta, o si la API no contesta, se usan estas (calendario de las bases, 12:00 h
      peninsular; en diciembre, UTC+1). Ver sincronizarCalendario() más abajo. */
   const calendario = {
-    inicioSubida: "2026-12-06T10:00:00+01:00",
-    finSubida: "2026-12-10T10:00:00+01:00",
-    inicioVotacion: "2026-12-10T10:00:00+01:00",
-    finVotacion: "2026-12-13T10:00:00+01:00",
-    finJurado: "2026-12-14T10:00:00+01:00",
-    publicacionResultados: "2026-12-16T10:00:00+01:00"
+    inicioSubida: "2026-12-06T12:00:00+01:00",
+    finSubida: "2026-12-10T12:00:00+01:00",
+    inicioVotacion: "2026-12-10T12:00:00+01:00",
+    finVotacion: "2026-12-13T12:00:00+01:00",
+    finJurado: "2026-12-14T12:00:00+01:00",
+    publicacionResultados: "2026-12-16T12:00:00+01:00"
   };
   let desfaseReloj = 0;   // ms que hay que sumar al reloj del navegador para tener la hora del servidor
   const ahora = () => new Date(Date.now() + desfaseReloj);
@@ -77,7 +77,7 @@
   /* ---------- Cuenta atrás ----------
      [data-countdown] con [data-d] [data-h] [data-m] [data-s]. Junto a él (en el mismo contenedor):
        [data-cd-label] → qué se cuenta. Si además hay [data-cd-fecha], el texto va sin «en» y la fecha
-       del plazo aparece ahí («Las inscripciones abren el 6 de diciembre, 10:00»); si no, «… abren en». */
+       del plazo aparece ahí («Las inscripciones abren el 6 de diciembre, 12:00»); si no, «… abren en». */
   const pad = (n) => String(n).padStart(2, "0");
 
   const cuentasAtras = [...document.querySelectorAll("[data-countdown]")].map((cd) => {
@@ -301,10 +301,13 @@
   // Clave PÚBLICA (sitekey) del widget de Cloudflare Turnstile para el CAPTCHA del registro.
   // Vacía = no se pinta el CAPTCHA (en local el backend lo tiene desactivado, perfil dev).
   // En producción es obligatoria. Para probarlo en local: "1x00000000000000000000AA" (siempre aprueba).
-  const TURNSTILE_SITEKEY = "0x4AAAAAAGT2QHBrMNmbbN3_";
-  // Con Live Server (puerto 5500) el backend está en el 8080; publicado, en el mismo dominio (/api/…).
-  const API = location.port === "5500" ? "http://localhost:8080" : "";
-  // En local las fotos las sirve el backend (8080): las URL relativas (/imagenes/…) llevan API delante
+  const TURNSTILE_SITEKEY = location.port === "5500" ? "" : "0x4AAAAAAGT2QHBrMNmbbN3_";
+  // Dirección del backend en la web publicada. Vacía = el mismo dominio (/api/…). En Render va en otro:
+  // la escribe aquí render-build.sh al publicar, así que no cambies el formato de esta línea.
+  const API_PUBLICADA = "";
+  // Con Live Server (puerto 5500) el backend está en el 8080.
+  const API = location.port === "5500" ? "http://localhost:8080" : API_PUBLICADA;
+  // Si las fotos las sirve el backend, su URL es relativa (/imagenes/…) y lleva API delante
   const urlImagen = (u) => (u && u.startsWith("/") ? API + u : u);
 
   /* Sesión de la API: el JWT y los datos del usuario. Por defecto en sessionStorage (se borra al
@@ -768,7 +771,7 @@
 
   /* =========================================================
      CANDIDATURA (participar.html)
-     POST /api/jerseys · multipart/form-data con «foto» (delante) y «fotoTrasera» (detrás).
+     POST /api/jerseys · multipart/form-data con «foto» (delante) y «fotoTrasera» (detrás, opcional).
      El formulario solo se activa en la fase SUBIDA (GET /api/fase). Errores del backend:
      FASE_INCORRECTA (403), LIMITE_DE_JERSEYS (409), FORMATO_NO_VALIDO, FOTO_CON_CARA,
      FOTO_INAPROPIADA… (400) y ARCHIVO_DEMASIADO_GRANDE (413). Su «mensaje» se enseña tal cual.
@@ -1318,12 +1321,12 @@
     const comoUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute);
     return Math.round((comoUtc - fecha.getTime()) / 60000);
   };
-  // "2026-12-06T09:00:00Z" → "2026-12-06T10:00" (valor del input)
+  // "2026-12-06T11:00:00Z" → "2026-12-06T12:00" (valor del input)
   const aHoraEspana = (iso) => {
     const f = new Date(iso);
     return new Date(f.getTime() + desfaseMadrid(f) * 60000).toISOString().slice(0, 16);
   };
-  // "2026-12-06T10:00" (valor del input) → "2026-12-06T09:00:00.000Z". Se calcula dos veces
+  // "2026-12-06T12:00" (valor del input) → "2026-12-06T11:00:00.000Z". Se calcula dos veces
   // por si la fecha cae justo en un cambio de hora.
   const desdeHoraEspana = (valor) => {
     const comoUtc = new Date(valor.slice(0, 16) + ":00Z").getTime();
@@ -1383,6 +1386,7 @@
       configAdmin = d;
       if (faseActual) faseActual.textContent = NOMBRE_FASE[d.fase] || d.fase;
       if (fechasForm) CAMPOS_FECHA.forEach((k) => { if (d[k]) fechasForm.elements[k].value = aHoraEspana(d[k]); });
+      pintarRetirar();     // el botón «Retirar jersey» depende de la fase
       pintarGanadores();   // los botones «Premiar como» dependen de la fase
       pintarVotos();       // y los de «Anular voto» también
     };
@@ -1411,6 +1415,11 @@
     const statJerseys = document.querySelector("[data-stat-jerseys]");
     const statVotos = document.querySelector("[data-stat-votos]");
     let puntosPorJersey = new Map();
+
+    // El backend solo deja retirar jerséis antes de la votación (si no, 403 FASE_INCORRECTA)
+    const sePuedeRetirar = () => !!configAdmin && ["SUBIDA", "ESPERA"].includes(configAdmin.fase);
+    const pintarRetirar = () => document.querySelectorAll("[data-ajerseys] form[data-confirm-delete]")
+      .forEach((f) => { f.hidden = !sePuedeRetirar(); });
 
     const tarjeta = (j) => {
       const card = plantilla.content.firstElementChild.cloneNode(true);
@@ -1462,6 +1471,7 @@
       const orden = [...rj.datos].sort((a, b) =>
         (a.estado === "ELIMINADO") - (b.estado === "ELIMINADO") || b.id - a.id);
       lista.replaceChildren(...orden.map(tarjeta));
+      pintarRetirar();
       vacio.hidden = orden.length > 0;
       if (statJerseys) statJerseys.textContent = orden.filter((j) => j.estado === "APROBADO").length;
       if (adminSearch) adminSearch.dispatchEvent(new Event("input"));   // mantiene el filtro del buscador

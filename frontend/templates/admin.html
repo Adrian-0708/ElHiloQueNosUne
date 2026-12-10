@@ -159,7 +159,7 @@
 
     <!-- ===== FECHAS DEL CONCURSO =====
          GET /api/admin/configuracion (fase actual y fechas) · PUT /api/admin/configuracion con las 6 fechas.
-         Los campos van en hora de España; main.js las pasa a UTC («2026-12-06T10:00» → «2026-12-06T09:00:00Z»).
+         Los campos van en hora de España; main.js las pasa a UTC («2026-12-06T12:00» → «2026-12-06T11:00:00Z»).
          Hay que ponerlas ANTES del 6 de diciembre: sin ellas la fase se queda en PREPARACION y nadie puede subir. -->
     <section class="admin-block stitched" id="fechas" aria-labelledby="t-fechas">
       <div class="admin-block__head">
@@ -207,7 +207,7 @@
       <div class="admin-block__head">
         <div>
           <h2 id="t-jerseys">Jerséis presentados</h2>
-          <p class="muted">Un jersey por cuenta. Si retiras uno, su autor puede presentar otro mientras dure la subida.</p>
+          <p class="muted">Un jersey por cuenta. Solo se pueden retirar antes de que empiece la votación. Si retiras uno, su autor puede presentar otro mientras dure la subida.</p>
         </div>
         <label class="admin-search">
           <span class="visually-hidden">Buscar</span>

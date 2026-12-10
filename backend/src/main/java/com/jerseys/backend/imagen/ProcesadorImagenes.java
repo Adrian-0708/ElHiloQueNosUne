@@ -16,6 +16,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.Iterator;
 import java.util.List;
+import java.util.concurrent.Semaphore;
 
 /**
  * Convierte la foto que sube el usuario en una foto "segura" para publicar:
@@ -34,7 +35,11 @@ public class ProcesadorImagenes {
     private static final int LADO_MINIMO = 200;
     private static final long PIXELES_MAXIMOS = 50_000_000L; // evita imágenes "bomba" que agotan la memoria
 
+    /** Cuántas fotos se analizan a la vez. Cada una gasta mucha memoria y CPU: las demás esperan su turno. */
+    private static final int FOTOS_A_LA_VEZ = 2;
+
     private final List<ValidadorImagen> validadores;
+    private final Semaphore turnos = new Semaphore(FOTOS_A_LA_VEZ, true); // true = por orden de llegada
 
     // Spring inyecta una lista con TODOS los beans que implementan ValidadorImagen
     public ProcesadorImagenes(List<ValidadorImagen> validadores) {
@@ -45,6 +50,7 @@ public class ProcesadorImagenes {
         if (archivo == null || archivo.isEmpty()) {
             throw ApiException.peticionInvalida("FOTO_VACIA", "No has enviado ninguna foto");
         }
+        turnos.acquireUninterruptibly();
         try {
             byte[] original = archivo.getBytes();
             if (!esJpg(original) && !esPng(original)) {
@@ -71,6 +77,8 @@ public class ProcesadorImagenes {
             return salida.toByteArray();
         } catch (IOException e) {
             throw ApiException.peticionInvalida("FOTO_ILEGIBLE", "No se ha podido leer la foto");
+        } finally {
+            turnos.release();
         }
     }
 
