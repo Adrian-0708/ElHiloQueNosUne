@@ -17,7 +17,6 @@ Cada participante sube una foto de su jersey por delante y, si quiere, otra por 
 - [Probar el diseño sin servidor](#probar-el-diseño-sin-servidor)
 - [Integración con Spring Boot](#integración-con-spring-boot)
 - [Personalización](#personalización)
-- [Pendiente](#pendiente)
 
 ---
 
@@ -223,12 +222,6 @@ Para activarlo hay que poner el **ID de cliente** de Google Cloud en `GOOGLE_CLI
 - **Añadir un patrocinador:** copiar el bloque `<a class="sponsor">` del pie de cada plantilla, con su web, y guardar el logo en `static/img/patrocinadores/`.
 - **Colores y estilos:** en `static/css/styles.css`. Los ajustes para móvil están en los bloques `@media (max-width: …)` de cada sección.
 - **Inicio de sesión con Google:** `GOOGLE_CLIENT_ID` en `main.js` (ver [Continuar con Google](#continuar-con-google)).
-
----
-
-## Pendiente
-
-- [ ] Rehacer `static/docs/bases-concurso.pdf`: todavía pide el teléfono, y `bases.html` ya no
 
 ---
 

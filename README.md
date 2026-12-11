@@ -1,23 +1,79 @@
 # 🎄 El hilo que nos une · I Concurso Jersey Navideño
 
-Web del concurso de jerséis navideños de **Victoria FP**, con el apoyo de **La Rondeña**. Cada participante sube la foto de su jersey, el público vota y un jurado elige al resto de ganadores.
-
-Este repositorio reúne el front y el back, con el historial de los dos proyectos originales.
-
-| Carpeta | Qué es | Tecnología | Documentación |
-| --- | --- | --- | --- |
-| [`frontend/`](frontend) | Las páginas de la web | HTML, CSS y JavaScript, sin frameworks | [README](frontend/README.md) |
-| [`backend/`](backend) | API JSON: cuentas, fotos, votos, fases y administración | Java 21, Spring Boot, MySQL 8, Flyway | [GUIA](backend/GUIA.md) · [Probar la API con Swagger](backend/SWAGGER.md) |
+Web del I Concurso Jersey Navideño de **Victoria FP** (Victoria Institute of Technology, Sanlúcar de Barrameda), con el apoyo de **La Rondeña**.
 
 ---
 
-## Qué hace
+## El proyecto
 
-- **Cuentas:** registro con verificación por correo, «Continuar con Google» y recuperación de la contraseña. Solo para mayores de 18 años.
-- **Jerséis:** uno por persona, con foto de delante y, si se quiere, de detrás. El backend rechaza las fotos en las que se ve una cara o con contenido inapropiado, y les quita los metadatos (como la ubicación).
-- **Votación:** galería anónima y un voto por persona.
-- **Fases automáticas:** subida, votación, decisión del jurado y resultados, según las fechas que pone el administrador.
-- **Administración:** fechas, retirada de jerséis, votos sospechosos y ganadores. El jurado decide en persona y el administrador lo marca en la web.
+«El hilo que nos une» es un concurso de fotografía de jerséis navideños abierto al alumnado de Victoria FP y a cualquier persona de fuera del centro, siempre que sea mayor de edad. Cada participante sube una foto de su jersey por delante y, si quiere, otra por detrás. Después vota el público y un jurado elige al resto de ganadores.
+
+Hay cuatro categorías:
+
+- **El más navideño**, **El más creativo u original** y **El más extravagante**, que elige el jurado.
+- **El favorito del público**, que sale de la votación.
+
+Primero se decide el favorito del público y después el jurado elige a los otros tres entre el resto de candidaturas, así que nadie puede ganar dos categorías. Cada ganador se lleva un lote de polvorones de La Rondeña. El día de la entrega se sortea un quinto lote entre los asistentes que lleven un jersey navideño.
+
+### Calendario
+
+Diciembre de 2026, en horario peninsular español:
+
+| Fase | Fecha |
+| --- | --- |
+| Inscripción | Del 6 al 10 de diciembre a las 12:00 |
+| Votación popular | Del 10 al 13 de diciembre a las 12:00 |
+| Decisión del jurado | Del 13 al 14 de diciembre a las 12:00 |
+| Aviso a las personas seleccionadas | 14 de diciembre, desde las 12:00 |
+| Entrega de premios y sorteo | Miércoles 16 de diciembre, 11:30, en Victoria FP |
+
+### Qué se puede hacer en la web
+
+- **Sin cuenta:** ver toda la información del concurso, los premios, las fechas y las bases y, desde que empieza la votación, la galería de jerséis.
+- **Con cuenta:** presentar un jersey (uno por persona), votar a un favorito (un voto por persona) y gestionar la cuenta. La cuenta se crea con email y contraseña, o con «Continuar con Google».
+- **Administración:** fijar las fechas del concurso, retirar jerséis que no cumplan las bases, revisar los votos sospechosos y marcar los ganadores que decide el jurado.
+
+El concurso cambia de fase solo, según las fechas que pone el administrador. Al empezar y cerrarse la votación, y al publicarse los resultados, la web avisa por correo a todas las cuentas verificadas.
+
+### Cómo está hecho
+
+| Parte | Carpeta | Tecnología |
+| --- | --- | --- |
+| Front | [`frontend/`](frontend) | HTML, CSS y JavaScript, sin frameworks. Adaptado a móvil |
+| Back | [`backend/`](backend) | API JSON con Java 21, Spring Boot, Spring Security y JWT |
+| Base de datos | [`backend/src/main/resources/db/migration/`](backend/src/main/resources/db/migration) | MySQL 8, con el esquema versionado con Flyway |
+
+El front llama a la API con `fetch`, y todas las reglas del concurso se comprueban en el back. Además:
+
+- Las contraseñas se guardan cifradas con bcrypt y las IP, como hash.
+- El registro lleva CAPTCHA (Cloudflare Turnstile) y verificación del correo.
+- Entrar, registrarse y recuperar la contraseña tienen un límite de intentos por IP, para frenar los ataques automáticos.
+- Las fotos se analizan con OpenCV: se rechazan las que tienen caras o contenido inapropiado, y se les quitan los metadatos (como la ubicación).
+
+---
+
+## Estructura del repositorio
+
+```
+├── frontend/        Páginas, estilos, scripts, imágenes y bases legales en PDF
+├── backend/         API, migraciones de la base de datos, tests y Dockerfile
+├── documentacion/   Manuales de usuario, de administración y de la base de datos
+├── render.yaml      Despliegue en Render
+└── .github/         Tests automáticos en GitHub
+```
+
+---
+
+## Documentación
+
+| Documento | Para quién | Contenido |
+| --- | --- | --- |
+| [Manual de usuario](documentacion/manual-de-usuario.pdf) | Participantes y votantes | Requisitos, calendario, crear la cuenta, presentar el jersey, votar, premios y preguntas frecuentes |
+| [Manual de administración](documentacion/manual-de-administracion.pdf) | Organización | Panel de administración: fechas, jerséis, ganadores, votos sospechosos y cuentas |
+| [Manual de la base de datos](documentacion/manual-base-de-datos.pdf) | Equipo técnico | Modelo entidad-relación, diccionario de datos, consultas habituales, seguridad, copias y errores frecuentes |
+| [README del front](frontend/README.md) | Equipo técnico | Páginas, diseño, estructura y conexión con la API |
+| [Guía del back](backend/GUIA.md) | Equipo técnico | Arquitectura, API, seguridad, tests y despliegue |
+| [Probar la API con Swagger](backend/SWAGGER.md) | Equipo técnico | Arrancar el back y probar cada petición |
 
 ---
 
@@ -25,7 +81,7 @@ Este repositorio reúne el front y el back, con el historial de los dos proyecto
 
 Necesitas **Java 21 o superior**, **Docker Desktop** y **Visual Studio Code** con la extensión **Live Server**. Sin Docker también se puede, instalando MySQL 8: [GUIA, sección 7](backend/GUIA.md#7-arrancar-el-backend-en-tu-ordenador).
 
-**1. Base de datos y backend.** En una terminal de PowerShell, desde la raíz del repositorio:
+**1. Base de datos y back.** En una terminal de PowerShell, desde la raíz del repositorio:
 
 ```powershell
 cd backend
@@ -39,7 +95,7 @@ Está listo cuando aparece `Started JerseysBackendApplication`. Compruébalo en 
 
 **3. Abre el concurso.** Entra en la web con la cuenta de administración de desarrollo (`admin@jerseys.local` / `admin12345`, solo existe en tu ordenador) y pon las 6 fechas en el panel. Hasta entonces no se pueden subir jerséis.
 
-En desarrollo los correos no se envían: el enlace para activar cada cuenta aparece en la consola del backend.
+En desarrollo los correos no se envían: el enlace para activar cada cuenta aparece en la consola del back.
 
 ---
 
@@ -56,20 +112,12 @@ GitHub también los ejecuta en cada Pull Request y cada vez que se sube algo a `
 
 ---
 
-## Publicarlo
+## Despliegue
 
-[`render.yaml`](render.yaml) crea en **Render** la base de datos, el backend y el front. Cuesta unos 33,50 $ al mes (precios de diciembre de 2026). Los pasos, las variables que pide y las comprobaciones están en la [GUIA, sección 12](backend/GUIA.md#12-despliegue-en-render). Para un servidor propio, la [sección 11](backend/GUIA.md#11-despliegue-en-el-vps-para-asir).
+- **En Render:** [`render.yaml`](render.yaml) crea la base de datos, el back y el front. Pasos en la [GUIA, sección 12](backend/GUIA.md#12-despliegue-en-render).
+- **En un servidor propio:** [GUIA, sección 11](backend/GUIA.md#11-despliegue-en-el-vps-para-asir).
 
 Las contraseñas y claves **nunca** van en el repositorio: se ponen como variables de entorno ([`.env.example`](backend/.env.example)).
-
----
-
-## Pendiente
-
-- [ ] Desplegarlo en Render: la configuración está probada en Docker, pero todavía no en Render.
-- [ ] Traspasar los datos de la web publicada antes de apuntar `elhiloquenosune.es` a Render.
-- [ ] Rehacer `frontend/static/docs/bases-concurso.pdf`: todavía pide el teléfono, y la web ya no.
-- [ ] Decidir la hora de apertura: el flyer dice el 6 de diciembre a las 10:00 y la web, a las 12:00.
 
 ---
 
