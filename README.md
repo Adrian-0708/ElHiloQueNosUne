@@ -116,7 +116,7 @@ GitHub también los ejecuta en cada Pull Request y cada vez que se sube algo a `
 ## Despliegue
 
 - **Back en Render y front en Netlify:** [`render.yaml`](render.yaml) crea la base de datos y el back; [`netlify.toml`](netlify.toml) publica el front. Pasos en la [GUIA, sección 12](backend/GUIA.md#12-despliegue-en-render).
-- **Prueba gratis:** [`render-gratis.yaml`](render-gratis.yaml) pone el back en el plan gratuito de Render, con MySQL gratis en Aiven. Sin disco ni correo: solo para probar (límites en el propio archivo).
+- **Prueba gratis:** [`render-gratis.yaml`](render-gratis.yaml) pone el back en el plan gratuito de Render, con la base de datos gratis en TiDB Cloud (compatible con MySQL). Sin disco ni correo: solo para probar (límites en el propio archivo).
 - **En un servidor propio:** [GUIA, sección 11](backend/GUIA.md#11-despliegue-en-el-vps-para-asir).
 
 Las contraseñas y claves **nunca** van en el repositorio: se ponen como variables de entorno ([`.env.example`](backend/.env.example)).

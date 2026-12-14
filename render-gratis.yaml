@@ -1,5 +1,5 @@
-# Blueprint de Render GRATIS, solo para probar: el backend en el plan "free" y MySQL fuera de
-# Render (por ejemplo, el plan gratuito de Aiven). El front va en Netlify (netlify.toml).
+# Blueprint de Render GRATIS, solo para probar: el backend en el plan "free" y la base de datos
+# fuera de Render, en TiDB Cloud Starter (gratis y compatible con MySQL). El front va en Netlify.
 # El despliegue de verdad, con disco y MySQL en Render, es render.yaml (GUIA.md, sección 12).
 #
 # Al crear el Blueprint en Render, poned "render-gratis.yaml" como "Blueprint Path".
@@ -34,8 +34,8 @@ services:
       - key: SERVER_TOMCAT_REMOTEIP_REMOTEIPHEADER
         value: CF-Connecting-IP
 
-      # Base de datos externa (Aiven). DB_URL, por ejemplo:
-      # jdbc:mysql://<host>:<puerto>/defaultdb?sslMode=REQUIRED&connectionTimeZone=UTC
+      # Base de datos externa (TiDB Cloud Starter). DB_URL, por ejemplo:
+      # jdbc:mysql://<host>:4000/jerseys?sslMode=VERIFY_IDENTITY&connectionTimeZone=UTC
       - key: DB_URL
         sync: false
       - key: DB_USUARIO
