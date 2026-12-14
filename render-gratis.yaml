@@ -1,0 +1,79 @@
+# Blueprint de Render GRATIS, solo para probar: el backend en el plan "free" y MySQL fuera de
+# Render (por ejemplo, el plan gratuito de Aiven). El front va en Netlify (netlify.toml).
+# El despliegue de verdad, con disco y MySQL en Render, es render.yaml (GUIA.md, sección 12).
+#
+# Al crear el Blueprint en Render, poned "render-gratis.yaml" como "Blueprint Path".
+#
+# Límites del plan gratuito:
+#   - Se duerme tras 15 minutos sin peticiones; la primera tarda 30-60 s en despertarlo.
+#   - Sin disco: las fotos subidas se pierden en cada reinicio o despliegue.
+#   - 512 MB de memoria: subid fotos pequeñas, con fotos grandes se puede quedar sin memoria.
+#   - Sin correo (Render free bloquea los puertos SMTP): los enlaces para activar las cuentas
+#     salen en los logs del servicio.
+#
+# "sync: false" = Render pide el valor al crear el servicio y no se guarda en Git.
+services:
+  - type: web
+    name: jerseys-backend
+    runtime: docker
+    region: frankfurt
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/fase
+    buildFilter:
+      paths:
+        - backend/**
+      ignoredPaths:
+        - backend/render/**
+        - backend/*.md
+    envVars:
+      - key: PORT
+        value: 8080
+      # Render va detrás de Cloudflare: la IP real del visitante viene en CF-Connecting-IP
+      - key: SERVER_TOMCAT_REMOTEIP_REMOTEIPHEADER
+        value: CF-Connecting-IP
+
+      # Base de datos externa (Aiven). DB_URL, por ejemplo:
+      # jdbc:mysql://<host>:<puerto>/defaultdb?sslMode=REQUIRED&connectionTimeZone=UTC
+      - key: DB_URL
+        sync: false
+      - key: DB_USUARIO
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+
+      # Claves de los JWT y de los hash de IP
+      - key: JWT_SECRETO
+        generateValue: true
+      - key: HASH_SECRETO
+        generateValue: true
+
+      # Direcciones: la de la API la pone Render; la del front (Netlify), con https y sin "/" al final
+      - key: URL_PUBLICA
+        value: ${RENDER_EXTERNAL_URL}
+      - key: URL_FRONT
+        sync: false
+      - key: CORS_ORIGENES
+        value: ${URL_FRONT}
+
+      # Fotos en una carpeta temporal (se pierden al reiniciar)
+      - key: IMAGENES_ALMACEN
+        value: local
+      - key: IMAGENES_DIRECTORIO
+        value: /tmp/imagenes
+
+      # Primer administrador (solo se usa si todavía no hay ninguno)
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+
+      # Sin correo: los correos se escriben en los logs
+      - key: CORREO_OBLIGATORIO
+        value: "false"
+
+      # CAPTCHA apagado para la prueba. Para encenderlo: CAPTCHA_ACTIVADO=true, TURNSTILE_SECRETO
+      # y el dominio de Netlify en los Hostnames del widget de Turnstile.
+      - key: CAPTCHA_ACTIVADO
+        value: "false"
