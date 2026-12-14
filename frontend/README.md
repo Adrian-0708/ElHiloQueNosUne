@@ -148,7 +148,7 @@ La documentación completa de la API es la `GUIA.md` del backend y su Swagger (`
 
 ### Dónde va cada cosa
 
-- **Publicado en Render:** front y API en dominios distintos. El `render.yaml` de la raíz crea el sitio y `render-build.sh` prepara `publico/` y escribe en `main.js` la dirección del backend (variable `API_URL`). Pasos en [`backend/GUIA.md`](../backend/GUIA.md), sección 12.
+- **Publicado en Netlify (con la API en Render):** front y API en dominios distintos. El `netlify.toml` de la raíz configura el sitio y `render-build.sh` prepara `publico/` y escribe en `main.js` la dirección del backend (variable `API_URL`). Pasos en [`backend/GUIA.md`](../backend/GUIA.md), sección 12.
 - **Publicado en un servidor propio:** front y API en el mismo dominio. Los HTML de `templates/` van en la raíz (`/index.html`, `/verificacion.html`…), `static/` en `/static/`, y `/api/*` e `/imagenes/*` van al backend y a las fotos.
 - **En local:** el front en `http://localhost:5500` (Live Server) y el backend en `http://localhost:8080` con el perfil `dev`.
 

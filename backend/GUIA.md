@@ -318,7 +318,7 @@ Pasadle este enlace al grupo del front: es la documentación oficial y siempre e
 
 Por seguridad, el navegador bloquea que una página de `localhost:5500` (Live Server) llame a `localhost:8080`, porque son **orígenes distintos**. El perfil `dev` ya permite esos dos orígenes.
 
-Por lo mismo, en `dev` los enlaces a páginas del front (`verificacion.html`, `restablecer-password.html`) van a `http://localhost:5500/templates`: abrid con Live Server la carpeta `frontend/` (no la raíz del repositorio). Si abrís otra carpeta, poned la dirección en la variable `URL_FRONT`. En producción depende de dónde se publique: en el VPS el front y la API van en el mismo dominio y no hace falta nada (sección 11); en Render van en dominios distintos y sí (sección 12).
+Por lo mismo, en `dev` los enlaces a páginas del front (`verificacion.html`, `restablecer-password.html`) van a `http://localhost:5500/templates`: abrid con Live Server la carpeta `frontend/` (no la raíz del repositorio). Si abrís otra carpeta, poned la dirección en la variable `URL_FRONT`. En producción depende de dónde se publique: en el VPS el front y la API van en el mismo dominio y no hace falta nada (sección 11); con el back en Render y el front en Netlify van en dominios distintos y sí (sección 12).
 
 ---
 
@@ -763,13 +763,13 @@ Y copia de la carpeta de fotos del FTP.
 
 ## 12. Despliegue en Render
 
-Otra forma de publicar el proyecto, sin VPS. El `render.yaml` de la raíz del repositorio (un *Blueprint*) crea los tres servicios:
+Otra forma de publicar el proyecto, sin VPS. El back va en Render y el front en Netlify. El `render.yaml` de la raíz del repositorio (un *Blueprint*) crea los dos servicios de Render, y el `netlify.toml` publica el front:
 
-| Servicio | Carpeta | Qué es | Plan | Coste al mes (dic. 2026) |
-| --- | --- | --- | --- | --- |
-| `jerseys-mysql` | `backend/render/mysql/` | MySQL 8.4, sin acceso desde Internet, con disco de 1 GB | `0.5c-512mb` | 7 $ + 0,25 $ |
-| `jerseys-backend` | `backend/` | Este backend, con un disco de 5 GB para las fotos | `1c-2g` | 25 $ + 1,25 $ |
-| `el-hilo-que-nos-une` | `frontend/` | Sitio estático | gratis | 0 $ |
+| Servicio | Dónde | Carpeta | Qué es | Plan | Coste al mes (dic. 2026) |
+| --- | --- | --- | --- | --- | --- |
+| `jerseys-mysql` | Render | `backend/render/mysql/` | MySQL 8.4, sin acceso desde Internet, con disco de 1 GB | `0.5c-512mb` | 7 $ + 0,25 $ |
+| `jerseys-backend` | Render | `backend/` | Este backend, con un disco de 5 GB para las fotos | `1c-2g` | 25 $ + 1,25 $ |
+| Front | Netlify | `frontend/` | Sitio estático | gratis | 0 $ |
 
 Total: unos **33,50 $ al mes**. Mirad el precio en Render antes de confirmar.
 
@@ -778,32 +778,32 @@ Total: unos **33,50 $ al mes**. Mirad el precio en Render antes de confirmar.
 ### Cómo llegan las peticiones
 
 ```
- Navegador ──► https://<front>.onrender.com     (páginas, CSS, JS)
+ Navegador ──► https://<front>.netlify.app      (páginas, CSS, JS)
      └───────► https://<backend>.onrender.com   /api/*  e  /imagenes/*  ──red privada──► MySQL
 ```
 
-El front y la API van en **dominios distintos**, así que hacen falta estas variables. Ya están en `render.yaml`:
+El front y la API van en **dominios distintos**, así que hacen falta estas variables:
 
-- `API_URL` (front): dirección del backend. `render-build.sh` la escribe en `main.js` al publicar.
+- `API_URL` (front, en Netlify): dirección del backend. `render-build.sh` la escribe en `main.js` al publicar.
 - `URL_FRONT` (back): dirección del front. Se usa en los correos y, a través de `CORS_ORIGENES`, para que el navegador deje al front llamar a la API.
 - `SERVER_TOMCAT_REMOTEIP_REMOTEIPHEADER=CF-Connecting-IP` (back): de dónde se saca la IP real del visitante.
 
 ### Pasos
 
-1. Subid los cambios a GitHub. Quien cree los servicios tiene que dar a Render acceso a este repositorio.
-2. Render → **New → Blueprint** → este repositorio. Pide estos valores:
+1. Subid los cambios a GitHub. Quien cree los servicios tiene que dar a Render y a Netlify acceso a este repositorio.
+2. **Front en Netlify:** **Add new site → Import an existing project** → este repositorio. La configuración de build la lee de `netlify.toml`. En **Site configuration → Environment variables**, añadid `API_URL` = `https://jerseys-backend.onrender.com` (sin `/` al final) y desplegad. Apuntad la dirección del sitio (`https://<nombre>.netlify.app`); se puede cambiar en **Site configuration → Change site name**.
+3. **Back en Render:** **New → Blueprint** → este repositorio. Pide estos valores:
 
    | Variable | Valor |
    | --- | --- |
-   | `URL_FRONT` | `https://el-hilo-que-nos-une.onrender.com` (sin `/` al final) |
-   | `API_URL` | `https://jerseys-backend.onrender.com` (sin `/` al final) |
+   | `URL_FRONT` | La dirección de Netlify, p. ej. `https://el-hilo-que-nos-une.netlify.app` (sin `/` al final) |
    | `ADMIN_EMAIL`, `ADMIN_PASSWORD` 🔒 | La cuenta de administración |
    | `MAIL_HOST`, `MAIL_USUARIO`, `MAIL_PASSWORD` 🔒, `MAIL_REMITENTE` | Los del correo (sección "Correo"). Sin ellos el backend no arranca |
    | `TURNSTILE_SECRETO` 🔒 | La clave secreta del CAPTCHA |
 
    Las contraseñas de MySQL, `JWT_SECRETO` y `HASH_SECRETO` las genera Render. Si el backend falla la primera vez porque MySQL todavía no estaba listo, **Manual Deploy → Deploy latest commit**.
-3. **Comprobad las dos direcciones.** Si un nombre ya estaba cogido, Render añade letras al final. En ese caso, corregid `URL_FRONT` (back) o `API_URL` (front) en **Environment** y volved a desplegar.
-4. Autorizad el dominio del front:
+4. **Comprobad las dos direcciones.** Si `jerseys-backend` ya estaba cogido, Render añade letras al final. En ese caso, corregid `API_URL` en Netlify y volved a desplegar el front (**Deploys → Trigger deploy**). Si cambiáis el nombre del sitio de Netlify, corregid `URL_FRONT` en Render (**Environment**).
+5. Autorizad el dominio del front:
    - **Cloudflare → Turnstile →** el widget → *Hostnames*. Sin esto, nadie puede registrarse.
    - **Google Cloud → Google Auth Platform → Clientes →** *Orígenes autorizados de JavaScript*. Sin esto, no funciona «Continuar con Google».
 
@@ -819,9 +819,9 @@ El front y la API van en **dominios distintos**, así que hacen falta estas vari
 
 > ⚠️ Al cambiar el DNS, la web publicada deja de verse y se ve la de Render, con **su** base de datos. Antes hay que copiar las cuentas, los jerséis, los votos y las fotos de la web actual, y probarlo. No lo hagáis durante la votación.
 
-1. En `el-hilo-que-nos-une` → **Settings → Custom Domains**: `elhiloquenosune.es`. En `jerseys-backend`: `api.elhiloquenosune.es`. Render dice qué registros DNS hay que crear.
+1. En Netlify → **Domain management → Add a domain**: `elhiloquenosune.es`. En Render, `jerseys-backend` → **Settings → Custom Domains**: `api.elhiloquenosune.es`. Cada uno dice qué registros DNS hay que crear.
 2. Back: `URL_FRONT=https://elhiloquenosune.es` (en **Environment**) y `URL_PUBLICA` a `https://api.elhiloquenosune.es` (en `render.yaml`). Front: `API_URL=https://api.elhiloquenosune.es`. Volved a desplegar los dos.
-3. Añadid el dominio en Turnstile y en Google, como en el paso 4 de arriba.
+3. Añadid el dominio en Turnstile y en Google, como en el paso 5 de arriba.
 
 ### Durante el concurso
 

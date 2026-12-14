@@ -58,7 +58,8 @@ El front llama a la API con `fetch`, y todas las reglas del concurso se comprueb
 ├── frontend/        Páginas, estilos, scripts, imágenes y bases legales en PDF
 ├── backend/         API, migraciones de la base de datos, tests y Dockerfile
 ├── documentacion/   Manuales de usuario, de administración y de la base de datos
-├── render.yaml      Despliegue en Render
+├── render.yaml      Despliegue del back en Render
+├── netlify.toml     Despliegue del front en Netlify
 └── .github/         Tests automáticos en GitHub
 ```
 
@@ -114,7 +115,7 @@ GitHub también los ejecuta en cada Pull Request y cada vez que se sube algo a `
 
 ## Despliegue
 
-- **En Render:** [`render.yaml`](render.yaml) crea la base de datos, el back y el front. Pasos en la [GUIA, sección 12](backend/GUIA.md#12-despliegue-en-render).
+- **Back en Render y front en Netlify:** [`render.yaml`](render.yaml) crea la base de datos y el back; [`netlify.toml`](netlify.toml) publica el front. Pasos en la [GUIA, sección 12](backend/GUIA.md#12-despliegue-en-render).
 - **En un servidor propio:** [GUIA, sección 11](backend/GUIA.md#11-despliegue-en-el-vps-para-asir).
 
 Las contraseñas y claves **nunca** van en el repositorio: se ponen como variables de entorno ([`.env.example`](backend/.env.example)).

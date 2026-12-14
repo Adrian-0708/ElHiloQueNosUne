@@ -1,0 +1,15 @@
+# Despliegue del front en Netlify. El backend va en Render (render.yaml).
+#
+# En Netlify hay que definir la variable de entorno API_URL: la dirección del backend,
+# con https y sin "/" al final (p. ej. https://jerseys-backend.onrender.com).
+# Sin ella, render-build.sh falla a propósito.
+[build]
+  base    = "frontend"
+  command = "sh render-build.sh"
+  publish = "publico"
+
+# Que el navegador pregunte siempre si hay una versión nueva
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cache-Control = "no-cache"

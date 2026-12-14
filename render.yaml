@@ -1,4 +1,5 @@
-# Blueprint de Render: crea la base de datos, el backend y el front. Pasos y costes en backend/GUIA.md, sección 12.
+# Blueprint de Render: crea la base de datos y el backend. El front va en Netlify (netlify.toml).
+# Pasos y costes en backend/GUIA.md, sección 12.
 #
 # "sync: false" = Render pide el valor al crear el servicio y no se guarda en Git. Después se
 # cambia en el panel (Environment). Los ${...} NO los sustituye Render: los resuelve Spring al arrancar.
@@ -74,7 +75,7 @@ services:
       - key: HASH_SECRETO
         generateValue: true
 
-      # Direcciones: la de la API la pone Render; la del front, con https y sin "/" al final
+      # Direcciones: la de la API la pone Render; la del front (la de Netlify), con https y sin "/" al final
       - key: URL_PUBLICA
         value: ${RENDER_EXTERNAL_URL}
       - key: URL_FRONT
@@ -114,22 +115,4 @@ services:
       mountPath: /datos
       sizeGB: 5
 
-  # ----- Front: sitio estático (gratis) -----
-  - type: web
-    name: el-hilo-que-nos-une
-    runtime: static
-    rootDir: frontend
-    buildCommand: sh render-build.sh
-    staticPublishPath: ./publico
-    buildFilter:
-      paths:
-        - frontend/**
-    envVars:
-      # Dirección del backend, con https y sin "/" al final. Render la pide al crear el sitio.
-      - key: API_URL
-        sync: false
-    headers:
-      # Que el navegador pregunte siempre si hay una versión nueva
-      - path: /*
-        name: Cache-Control
-        value: no-cache
+  # El front no se despliega aquí: va en Netlify (netlify.toml, en la raíz del repositorio).
